@@ -5,6 +5,7 @@ const db=require('./db');
 const passport = require('passport');
 const session = require('express-session');
 const authRoutes = require('./routes/auth');
+const videoRoutes = require('./routes/videoRoutes');
 require('./auth/google');
 
 require('dotenv').config();
@@ -25,6 +26,7 @@ app.use(passport.session());
 
 
 app.use('/auth', authRoutes);
+app.use('/api/video', videoRoutes);
 
 
 app.get('/', (req, res) => {

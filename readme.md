@@ -13,3 +13,27 @@ CREATE TABLE users (
 
 google login link 
 http://localhost:3000/auth/google/callback
+
+
+//python packages
+
+pip install yt-dlp openai-whisper requests pillow
+
+
+/api
+post
+http://localhost:3000/api/video/analyze
+
+{
+  "url": "https://www.youtube.com/watch?v=tK4qSZHc9dk"
+}
+
+
+
+cd findinproject/
+  783  python3 -m venv venv
+  784  sudo apt install python3.12-venv
+  785  python3 -m venv venv
+  786  source venv/bin/activate
+  787  pip install yt-dlp openai-whisper requests pillow
+deactivate
