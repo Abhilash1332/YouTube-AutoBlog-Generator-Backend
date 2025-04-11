@@ -12,18 +12,18 @@ require('dotenv').config();
 
 const app=express();
 
-app.use(session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: true
-  }));
+// app.use(session({
+//     secret: process.env.SESSION_SECRET,
+//     resave: false,
+//     saveUninitialized: true
+// }));
 
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended:true}));
 app.use(passport.initialize());
-app.use(passport.session());
-
+//app.use(passport.session());
+app.use(cors());
 
 app.use('/auth', authRoutes);
 app.use('/api/video', videoRoutes);

@@ -10,28 +10,28 @@ passport.use(new GoogleStrategy({
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     const email = profile.emails[0].value;
+    const name = profile.displayName;
+    const googleId = profile.id;
 
-    
     const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
 
     if (rows.length === 0) {
       await db.query('INSERT INTO users (name, email, google_id) VALUES (?, ?, ?)', [
-        profile.displayName,
+        name,
         email,
-        profile.id
+        googleId
       ]);
     }
 
-    
-    return done(null, profile);
+    // Either fetch the inserted user or return a clean user object
+    const user = {
+      id: googleId,
+      name,
+      email
+    };
+
+    return done(null, user); // only this user goes to req.user
   } catch (err) {
     return done(err);
   }
 }));
-
-passport.serializeUser((user, done) => {
-  done(null, user);
-});
-passport.deserializeUser((user, done) => {
-  done(null, user);
-});

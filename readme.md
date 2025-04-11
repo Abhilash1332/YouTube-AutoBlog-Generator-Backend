@@ -37,3 +37,13 @@ cd findinproject/
   786  source venv/bin/activate
   787  pip install yt-dlp openai-whisper requests pillow
 deactivate
+
+
+Apr11
+
+
+source venv/bin/activate
+pip install youtube-transcript-api
+deactivate
+
+npm install jsonwebtoken

@@ -1,6 +1,7 @@
 const express = require('express');
 const passport = require('passport');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 
 // Google login
 router.get('/google', passport.authenticate('google', {
@@ -8,30 +9,30 @@ router.get('/google', passport.authenticate('google', {
   prompt: 'consent select_account'
 }));
 
-// Google callback
+// Google callback - issue JWT here directly
 router.get('/google/callback',
-  passport.authenticate('google', {
-    successRedirect: '/auth/protected',
-    failureRedirect: '/auth/failure'
-  })
+  passport.authenticate('google', { session: false, failureRedirect: '/auth/failure' }),
+  (req, res) => {
+    const user = req.user; // coming from passport strategy
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+    
+    // Send JWT and user info to client
+    res.status(200).json({ token, user });
+  }
 );
 
-// Success protected route
-router.get('/protected', (req, res) => {
-  if (!req.user) return res.redirect('/auth/failure');
-  res.status(200).send({userDetails:req.user});
+// Failure route
+router.get('/failure', (req, res) => {
+  res.status(500).send('Failed to authenticate...');
 });
 
 // Logout
-router.get('/logout', (req, res) => {
-  req.logout(() => {
-    res.redirect('/');
-  });
-});
-
-// Failure
-router.get('/failure', (req, res) => {
-  res.status(500).send('Failed to authenticate...');
+router.post('/logout', (req, res) => {
+  res.status(200).json({ message: 'Logged out successfully' });
 });
 
 module.exports = router;
