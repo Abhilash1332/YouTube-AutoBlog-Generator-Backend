@@ -2,6 +2,9 @@ const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const db = require('../db'); 
 require('dotenv').config();
+const {getISTDateTime} = require('../utils/timeHelper');
+
+const istTime = getISTDateTime();
 
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
@@ -12,22 +15,33 @@ passport.use(new GoogleStrategy({
     const email = profile.emails[0].value;
     const name = profile.displayName;
     const googleId = profile.id;
+    const photo = profile.photos[0].value;
 
     const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
 
     if (rows.length === 0) {
-      await db.query('INSERT INTO users (name, email, google_id) VALUES (?, ?, ?)', [
+      await db.query('INSERT INTO users (name, email, google_id, profile, created_date, active_flag) VALUES (?, ?, ?, ?, ?, ?)', [
         name,
         email,
-        googleId
+        googleId,
+        photo,
+        istTime,
+        'yes'
       ]);
+    }else{
+      await db.query('UPDATE users SET last_login_date = ?, active_flag = ? where google_id = ?',[
+        istTime,
+        'yes',
+        googleId
+      ])
     }
 
     // Either fetch the inserted user or return a clean user object
     const user = {
       id: googleId,
       name,
-      email
+      email,
+      photo
     };
 
     return done(null, user); // only this user goes to req.user

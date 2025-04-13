@@ -3,6 +3,21 @@ import json
 import re
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled
 import yt_dlp
+from dotenv import load_dotenv
+load_dotenv()
+from openai import OpenAI
+import os
+import tiktoken
+import google.generativeai as genai
+
+
+# api_key = os.getenv("OPEN_AI_KEY")
+# client = OpenAI(api_key=api_key)
+# encoding = tiktoken.encoding_for_model("gpt-3.5-turbo")
+
+genai.configure(api_key=os.getenv("GEMINI"))
+
+
 
 def extract_video_id(url):
     match = re.search(r"(?:v=|youtu\.be/)([a-zA-Z0-9_-]{11})", url)
@@ -23,6 +38,7 @@ def get_video_metadata(url):
                 "thumbnail": info.get("thumbnail"),
                 "upload_date": info.get("upload_date"),  # format: YYYYMMDD
                 "duration": info.get("duration"),  # in seconds
+                
             }
         except Exception as e:
             return {
@@ -72,6 +88,146 @@ def get_transcript(video_id):
             "error": str(e)
         }
 
+# def chunk_text(text, max_tokens=2000):
+#     words = text.split()
+#     chunks = []
+#     chunk = []
+#     tokens = 0
+
+#     for word in words:
+#         tokens += len(encoding.encode(word))
+#         chunk.append(word)
+#         if tokens >= max_tokens:
+#             chunks.append(" ".join(chunk))
+#             chunk = []
+#             tokens = 0
+#     if chunk:
+#         chunks.append(" ".join(chunk))
+#     return chunks
+
+
+
+
+def summarize_transcript(transcript, language_code='en'):
+
+    model = genai.GenerativeModel("gemini-2.0-flash")
+
+    prompt = f"""
+        Summarize the following transcript in {language_code}.
+        - Limit the summary to **60 words maximum**
+        - Write in a clear, blog-style tone.
+        - Exclude greetings like like/share/subscribe.
+        - Focus only on the key points and insights.
+
+        Transcript:
+        {transcript}
+        """
+
+    response = model.generate_content(prompt)
+
+
+    return  response.text
+
+def blogify_text(transcript, language_code='en'):
+
+    model = genai.GenerativeModel("gemini-2.0-flash")
+
+    prompt = f"""
+        Convert the following transcript into a blog post in {language_code}.
+        - Make it concise, not too lengthy.
+        - Keep the tone natural and engaging.
+        - Ensure the content is easy to read and informative.
+        - Avoid unnecessary details or overly long paragraphs.
+        - Include a clear introduction and conclusion, but keep it brief.
+
+        Transcript:
+        {transcript}
+        """
+    response = model.generate_content(prompt)
+
+    return  response.text    
+    
+
+# def summarize_transcript(transcript, language_code='te'):
+#     chunks = chunk_text(transcript)
+#     summaries = []
+
+#     system_prompt = f"""
+# You are a professional summarizer fluent in {language_code}.
+# Summarize the transcript in a coherent, insightful manner, focusing on:
+
+# - Scientific and factual content
+# - Insights about extraterrestrial existence, their technology, and their impact on Earth
+# - Refrain from summarizing greetings, "like, share, subscribe" lines, or promotional content
+# - Write clearly and logically, maintaining flow and continuity across paragraphs.
+# - Provide a well-rounded summary without omitting key details or introducing confusion.
+#   Respond only in {language_code}. Write clearly and fully.
+# """
+
+#     for i, chunk in enumerate(chunks):
+#         response = client.chat.completions.create(
+#             model="gpt-3.5-turbo",
+#             messages=[
+#                 {"role": "system", "content": system_prompt},
+#                 {"role": "user", "content": f"Transcript chunk:\n{chunk}"}
+#             ],
+#             max_tokens=1000,
+#             temperature=0.5
+#         )
+#         summaries.append(response.choices[0].message.content.strip())
+
+#     # Step 3: Combine summaries
+#     combined = "\n\n".join(summaries)
+
+#     if len(encoding.encode(combined)) > 2000:
+#         # Final summary step in 60 words
+#         final_summary_prompt = f"""
+# You are an expert summarizer in {language_code}.
+
+# Your task is to produce a meaningful, concise, and accurate summary of the provided transcript. Focus on:
+
+# - The core ideas, factual insights, and key discussions.
+# - Ignore filler content, greetings, "like, share, subscribe," or unrelated promotional content.
+# - Make the summary sound like a coherent and professional article, addressing important facts, not just generalizations.
+# - Ensure the summary **stays logically connected** and **complete**, offering a **clear understanding of the key points**.
+# - The summary should be between 100 words, making sure to capture all 
+# - Write fluently and clearly in {language_code}.
+# """
+
+#         final_response = client.chat.completions.create(
+#             model="gpt-4",  # Or "gpt-3.5-turbo" if needed
+#             messages=[
+#                 {"role": "system", "content": final_summary_prompt},
+#                 {"role": "user", "content": combined}
+#             ],
+#             max_tokens=700,
+#             temperature=0.5
+#         )
+#         return final_response.choices[0].message.content.strip()
+
+#     return combined
+
+
+
+
+
+# def blogify_text(text, language_code='en'):
+#     system_prompt = f"You convert transcripts into blog-style articles in the language: {language_code}."
+
+#     response = client.chat.completions.create(
+#         model="gpt-3.5-turbo",
+#         messages=[
+#             {"role": "system", "content": system_prompt},
+#             {"role": "user", "content": f"Convert the following into a blog-style article:\n{text}"}
+#         ],
+#         max_tokens=800,
+#         temperature=0.7
+#     )
+#     return response.choices[0].message.content.strip()
+
+
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(json.dumps({"error": "No video URL provided"}))
@@ -86,9 +242,16 @@ if __name__ == "__main__":
     transcript_data = get_transcript(video_id)
     metadata = get_video_metadata(url)
 
+    language_code = transcript_data.get("language_used", "en")
+
+    summary = summarize_transcript(transcript_data.get("plain_text", ""), language_code)
+    blog_article = blogify_text(transcript_data.get("plain_text", ""), language_code)
+    
     result = {
         "video_metadata": metadata,
-        "transcript_info": transcript_data
+        "transcript_info": transcript_data,
+        "summary": summary,
+        "blog_article": blog_article
     }
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
