@@ -103,6 +103,11 @@ Authrozation Bearer token
 
 //april 15
 
+ALTER TABLE users
+ADD COLUMN youtube_channel_id VARCHAR(255),
+ADD COLUMN youtube_channel_title VARCHAR(255),
+ADD COLUMN youtube_channel_description TEXT;
+
 
 CREATE TABLE blog_posts (
   id INT select * from blog_postsAUTO_INCREMENT PRIMARY KEY,
