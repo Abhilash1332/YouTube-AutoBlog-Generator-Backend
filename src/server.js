@@ -6,6 +6,8 @@ const passport = require('passport');
 const session = require('express-session');
 const authRoutes = require('./routes/auth');
 const videoRoutes = require('./routes/videoRoutes');
+const validVideoRoutes = require('./routes/validVideoRoutes');
+const blogRoutes = require('./routes/blogRoutes');
 require('./auth/google');
 
 require('dotenv').config();
@@ -27,6 +29,8 @@ app.use(cors());
 
 app.use('/auth', authRoutes);
 app.use('/api/video', videoRoutes);
+app.use('/api/valid', validVideoRoutes);
+app.use('/api/blog',blogRoutes);
 
 
 app.get('/', (req, res) => {

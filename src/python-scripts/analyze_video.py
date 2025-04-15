@@ -114,10 +114,14 @@ def summarize_transcript(transcript, language_code='en'):
 
     prompt = f"""
         Summarize the following transcript in {language_code}.
+
         - Limit the summary to **60 words maximum**
         - Write in a clear, blog-style tone.
         - Exclude greetings like like/share/subscribe.
         - Focus only on the key points and insights.
+        - Do NOT include any hidden Unicode characters like \u200c (Zero Width Non-Joiner).
+        - ✦ Do NOT start with phrases like "Here is a summary", "According to the transcript", or similar meta statements.
+        - Start directly with the summary content.
 
         Transcript:
         {transcript}
@@ -133,16 +137,22 @@ def blogify_text(transcript, language_code='en'):
     model = genai.GenerativeModel("gemini-2.0-flash")
 
     prompt = f"""
-        Convert the following transcript into a blog post in {language_code}.
-        - Make it concise, not too lengthy.
-        - Keep the tone natural and engaging.
-        - Ensure the content is easy to read and informative.
-        - Avoid unnecessary details or overly long paragraphs.
-        - Include a clear introduction and conclusion, but keep it brief.
+        Convert the following transcript into a blog post in [language_code].
+
+        - Keep it concise, clear, and easy to read.
+        - Extract and include all important points, but avoid unnecessary details or overly long paragraphs.
+        - Maintain a natural and engaging tone, suitable for a general audience.
+        - Structure it with a brief introduction, informative body, and short conclusion.
+        - Do NOT include meta phrases like "Here's a blog post" or "As per the transcript".
+        - Do NOT add any phrases related to liking, sharing, commenting, or subscribing.
+        - Do NOT include any hidden Unicode characters like \u200c (Zero Width Non-Joiner).
+        - Write it like a real blog — start directly with the topic.
 
         Transcript:
         {transcript}
+
         """
+
     response = model.generate_content(prompt)
 
     return  response.text    

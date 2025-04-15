@@ -2,6 +2,7 @@ const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const db = require('../db'); 
 require('dotenv').config();
+const axios = require('axios');
 const {getISTDateTime} = require('../utils/timeHelper');
 
 const istTime = getISTDateTime();
@@ -16,6 +17,28 @@ passport.use(new GoogleStrategy({
     const name = profile.displayName;
     const googleId = profile.id;
     const photo = profile.photos[0].value;
+
+      try {
+        const youtubeResponse = await axios.get('https://www.googleapis.com/youtube/v3/channels', {
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          },
+          params: {
+            part: 'snippet',
+            mine: true
+          }
+        });
+
+        if (youtubeResponse.data.items.length > 0) {
+          const channel = youtubeResponse.data.items[0];
+          await db.query(
+            'UPDATE users SET youtube_channel_id = ?, youtube_channel_title = ?, youtube_channel_description = ? WHERE google_id = ?',
+            [channel.id, channel.snippet.title, channel.snippet.description, googleId]
+          );
+        } 
+      } catch (err) {
+        console.error('Error fetching YouTube channel:', err.response?.data || err.message);
+      }
 
     const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
 

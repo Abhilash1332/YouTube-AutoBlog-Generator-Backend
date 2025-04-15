@@ -99,8 +99,84 @@ logout
 
 post 
 http://localhost:3000/auth/logout
-body:{
-  "google_id":"101680475605898209609" // extract this from token or 
+Authrozation Bearer token
+
+//april 15
+
+
+CREATE TABLE blog_posts (
+  id INT select * from blog_postsAUTO_INCREMENT PRIMARY KEY,
+  user_id VARCHAR(200),
+  title TEXT,
+  summary TEXT,
+  blog_post TEXT,
+  thumbnail_image VARCHAR(500),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  status VARCHAR(10) CHECK (status IN ('private', 'public')),
+  blog_type ENUM('M', 'A'),
+  deleted ENUM('Y', 'N') DEFAULT 'N',
+  youtube_url VARCHAR(400)
+);
+
+//SAVE
+
+post 
+http://localhost:3000/api/blog/autoBlogSave
+
+Authrozation Bearer token
+json body : 
+
+{
+  "title":"ట్రంప్ మరో బాంబు..ఇక సామాను సర్దుకోండి | Donald Trump Another Big Sensational Decision | ABN Telugu",
+  "summary":"అమెరికాలో 30 రోజులకు పైగా ఉంటున్న విదేశీయులు ఫెడరల్ గవర్నమెంట్ వద్ద రిజిస్టర్ చేసుకోవాల్సిందేనని హోమ్లాండ్ సెక్యూరిటీ ప్రకటించింది. లేకుంటే జరిమానా, జైలు శిక్ష తప్పదని హెచ్చరించింది. అనుమతులు లేకుండా ఉంటున్నవారికే ఈ నిబంధన వర్తిస్తుందని, హెచ్\u200c1బీ వీసాదారులు నిబంధనలు పాటించాలని సూచించింది. స్వచ్ఛందంగా వెళ్ళిపోతే రాయితీ ఇస్తామని, లేదంటే భారీ జరిమానాతో పాటు భవిష్యత్తులో అమెరికాలో ప్రవేశించే అవకాశం కోల్పోతారని తెలిపింది.\n",
+  "blog_post":"అమెరికాలో నివసించే విదేశీయులకు హెచ్చరిక!\n\nఅమెరికాలో ఎక్కువ కాలం ఉంటున్న విదేశీయులకు కష్టాలు మొదలయ్యాయా? డిపార్ట్\u200cమెంట్ ఆఫ్ హోమ్\u200cల్యాండ్ సెక్యూరిటీ ఒక కీలక ప్రకటన చేసింది. 30 రోజులు మించి అమెరికాలో ఉంటున్నవారు ఫెడరల్ గవర్నమెంట్\u200c వద్ద రిజిస్టర్ చేసుకోవాలి. లేదంటే కఠిన చర్యలు తప్పవు!\n\nనిబంధనలు ఉల్లంఘిస్తే జరిమానాతో పాటు జైలు శిక్ష కూడా విధించే అవకాశం ఉంది. ఒకవేళ డబ్బులు లేకపోతే రాయితీ కూడా ఇస్తామని చెబుతున్నారు.\n\nఈ నిబంధనలు హెచ్\u200c1బీ వీసా ఉన్నవారికి వర్తించకపోయినా, సరైన అనుమతులు లేకుండా ఉంటున్నవారికి మాత్రం ఇది వర్తిస్తుంది.\n\nకాబట్టి, అమెరికాలో ఉంటున్న విదేశీయులు ఈ నిబంధనలను గమనించి, తగిన జాగ్రత్తలు తీసుకోవడం మంచిది. మీ భవిష్యత్తును కాపాడుకోండి!\n",
+  "thumbnail_image":"https://i.ytimg.com/vi_webp/1QPjF4u3F4o/maxresdefault.webp",
+  "status":"public",
+  "blog_type":"A",
+  "youtube_url":"https://www.youtube.com/watch?v=kuTgssT1-Eo"
+}
+
+//
+Auto Blog Edit
+
+post 
+http://localhost:3000/api/blog/autoBlogEdit
+Authrozation Bearer token
+
+{
+  "summary":"అమెరికాలో 30 రోజులకు పైగా ఉంటున్న విదేశీయులు ఫెడరల్ గవర్నమెంట్ వద్ద రిజిస్టర్ చేసుకోవాల్సిందేనని హోమ్లాండ్ సెక్యూరిటీ ప్రకటించింది. లేకుంటే జరిమానా, జైలు శిక్ష తప్పదని హెచ్చరించింది. అనుమతులు లేకుండా ఉంటున్నవారికే ఈ నిబంధన వర్తిస్తుందని, హెచ్\u200c1బీ వీసాదారులు నిబంధనలు పాటించాలని సూచించింది. స్వచ్ఛందంగా వెళ్ళిపోతే రాయితీ ఇస్తామని, లేదంటే భారీ జరిమానాతో పాటు భవిష్యత్తులో అమెరికాలో ప్రవేశించే అవకాశం కోల్పోతారని తెలిపింది.\n",
+  "blog_post":"అమెరికాలో నివసించే విదేశీయులకు హెచ్చరిక!\n\nఅమెరికాలో ఎక్కువ కాలం ఉంటున్న విదేశీయులకు కష్టాలు మొదలయ్యాయా? డిపార్ట్\u200cమెంట్ ఆఫ్ హోమ్\u200cల్యాండ్ సెక్యూరిటీ ఒక కీలక ప్రకటన చేసింది. 30 రోజులు మించి అమెరికాలో ఉంటున్నవారు ఫెడరల్ గవర్నమెంట్\u200c వద్ద రిజిస్టర్ చేసుకోవాలి. లేదంటే కఠిన చర్యలు తప్పవు!\n\nనిబంధనలు ఉల్లంఘిస్తే జరిమానాతో పాటు జైలు శిక్ష కూడా విధించే అవకాశం ఉంది. ఒకవేళ డబ్బులు లేకపోతే రాయితీ కూడా ఇస్తామని చెబుతున్నారు.\n\nఈ నిబంధనలు హెచ్\u200c1బీ వీసా ఉన్నవారికి వర్తించకపోయినా, సరైన అనుమతులు లేకుండా ఉంటున్నవారికి మాత్రం ఇది వర్తిస్తుంది.\n\nకాబట్టి, అమెరికాలో ఉంటున్న విదేశీయులు ఈ నిబంధనలను గమనించి, తగిన జాగ్రత్తలు తీసుకోవడం మంచిది. మీ భవిష్యత్తును కాపాడుకోండి!\n",
+  "status":"public",
+  "blog_id": 2
 }
 
 
+Delete
+POST
+
+http://localhost:3000/api/blog/delete
+Authrozation Bearer token
+
+
+{
+  "blog_id":1
+}
+
+
+//get blogs
+
+get
+http://localhost:3000/api/blog/
+Authrozation Bearer token
+
+
+//valid video api
+
+
+http://localhost:3000/api/valid/video
+Authrozation Bearer token
+
+{
+  "url" : "https://www.youtube.com/watch?v=4fREQUhMFBY"
+}
