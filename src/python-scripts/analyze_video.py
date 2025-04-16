@@ -9,6 +9,7 @@ from openai import OpenAI
 import os
 import tiktoken
 import google.generativeai as genai
+import re
 
 
 # api_key = os.getenv("OPEN_AI_KEY")
@@ -110,6 +111,10 @@ def get_transcript(video_id):
 
 def summarize_transcript(transcript, language_code='en'):
 
+    # transcript = re.sub(r'[\u200c\u200b]', '', transcript)
+    # transcript = re.sub(r'[^a-zA-Z0-9\s,.!?]', '', transcript)
+
+
     model = genai.GenerativeModel("gemini-2.0-flash")
 
     prompt = f"""
@@ -119,8 +124,13 @@ def summarize_transcript(transcript, language_code='en'):
         - Write in a clear, blog-style tone.
         - Exclude greetings like like/share/subscribe.
         - Focus only on the key points and insights.
-        - Do NOT include any hidden Unicode characters like \u200c (Zero Width Non-Joiner).
+        - Do NOT include any Zero Width characters such as "\u200c" or "\u200b". Only use the standard space character (U+0020) for spacing between words.
+        - Do NOT include any Zero Width characters such as "\u200c" or "\u200b". These MUST be completely absent from the entire output, including within words. Use only standard, visible spacing.
+        - As a final step, please ensure that the output contains absolutely no instances of the following characters: "\u200c", "\u200b". If they appear, remove them.
         - ✦ Do NOT start with phrases like "Here is a summary", "According to the transcript", or similar meta statements.
+        - Do NOT use emojis, special symbols, or characters that may render as �, ☐, or appear as blank squares.
+        - Only use standard, readable characters supported in mobile and web fonts for the selected language.
+        - Do NOT include any information that is not present in the transcript. Avoid hallucinating or assuming context based on the title, thumbnail, or external sources.
         - Start directly with the summary content.
 
         Transcript:
@@ -137,7 +147,7 @@ def blogify_text(transcript, language_code='en'):
     model = genai.GenerativeModel("gemini-2.0-flash")
 
     prompt = f"""
-        Convert the following transcript into a blog post in [language_code].
+        Convert the following transcript into a blog post in [language_code].Ensure NO Zero Width characters (\u200c, \u200b) are present in the output.
 
         - Keep it concise, clear, and easy to read.
         - Extract and include all important points, but avoid unnecessary details or overly long paragraphs.
@@ -145,16 +155,20 @@ def blogify_text(transcript, language_code='en'):
         - Structure it with a brief introduction, informative body, and short conclusion.
         - Do NOT include meta phrases like "Here's a blog post" or "As per the transcript".
         - Do NOT add any phrases related to liking, sharing, commenting, or subscribing.
-        - Do NOT include any hidden Unicode characters like \u200c (Zero Width Non-Joiner).
+        - Do NOT include any Zero Width characters such as "\u200c" or "\u200b". Only use the standard space character (U+0020) for spacing between words.
+        - Do NOT include any Zero Width characters such as "\u200c" or "\u200b". These MUST be completely absent from the entire output, including within words. Use only standard, visible spacing.
+        - As a final step, please ensure that the output contains absolutely no instances of the following characters: "\u200c", "\u200b". If they appear, remove them.
+        - Do NOT use emojis, special symbols, or characters that may render as �, ☐, or appear as blank squares.
+        - Only use standard, readable characters supported in mobile and web fonts for the selected language.
+        - Do NOT include any information that is not present in the transcript. Avoid hallucinating or assuming context based on the title, thumbnail, or external sources.
         - Write it like a real blog — start directly with the topic.
 
         Transcript:
         {transcript}
 
         """
-
+  
     response = model.generate_content(prompt)
-
     return  response.text    
     
 

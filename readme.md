@@ -185,3 +185,22 @@ Authrozation Bearer token
 {
   "url" : "https://www.youtube.com/watch?v=4fREQUhMFBY"
 }
+
+april 16
+
+sudo apt install python3 python3-pip -y
+npm install aws-sdk yt-dlp-exec fluent-ffmpeg
+
+
+alter table blog_posts add column video_id varchar(100) null
+alter table blog_posts add column audio_status varchar(30) null
+alter table blog_posts add column audio_url text null
+
+
+get 
+http://localhost:3000/api/blog/myProfileblog/1
+Authrozation Bearer token
+
+get 
+http://localhost:3000/api/blog/myProfileblogs
+Authrozation Bearer token
