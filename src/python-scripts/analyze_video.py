@@ -9,7 +9,6 @@ from openai import OpenAI
 import os
 import tiktoken
 import google.generativeai as genai
-import re
 
 
 # api_key = os.getenv("OPEN_AI_KEY")
@@ -111,10 +110,6 @@ def get_transcript(video_id):
 
 def summarize_transcript(transcript, language_code='en'):
 
-    # transcript = re.sub(r'[\u200c\u200b]', '', transcript)
-    # transcript = re.sub(r'[^a-zA-Z0-9\s,.!?]', '', transcript)
-
-
     model = genai.GenerativeModel("gemini-2.0-flash")
 
     prompt = f"""
@@ -153,6 +148,7 @@ def blogify_text(transcript, language_code='en'):
         - Extract and include all important points, but avoid unnecessary details or overly long paragraphs.
         - Maintain a natural and engaging tone, suitable for a general audience.
         - Structure it with a brief introduction, informative body, and short conclusion.
+        - Avoid greetings or unnecessary introductions.
         - Do NOT include meta phrases like "Here's a blog post" or "As per the transcript".
         - Do NOT add any phrases related to liking, sharing, commenting, or subscribing.
         - Do NOT include any Zero Width characters such as "\u200c" or "\u200b". Only use the standard space character (U+0020) for spacing between words.
@@ -162,6 +158,7 @@ def blogify_text(transcript, language_code='en'):
         - Only use standard, readable characters supported in mobile and web fonts for the selected language.
         - Do NOT include any information that is not present in the transcript. Avoid hallucinating or assuming context based on the title, thumbnail, or external sources.
         - Write it like a real blog — start directly with the topic.
+        - Replace double line breaks (\n\n) with a single line break (\n).
 
         Transcript:
         {transcript}

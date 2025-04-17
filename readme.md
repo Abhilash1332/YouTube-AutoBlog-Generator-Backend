@@ -204,3 +204,47 @@ Authrozation Bearer token
 get 
 http://localhost:3000/api/blog/myProfileblogs
 Authrozation Bearer token
+
+
+apr 17
+
+
+alter table blog_posts add column description text null
+alter table blog_posts add column link text null
+
+
+important 
+//send description also in body while creating auto blog posts
+
+
+
+
+// Status update api
+POST
+
+http://localhost:3000/api/blog/status
+Authrozation Bearer token
+
+
+{
+  "status":"public or private"
+}
+
+//Delete(inactive) api
+
+POST
+
+http://localhost:3000/api/blog/delete
+Authrozation Bearer token
+
+
+{
+  "blog_id":1
+}
+
+
+//Get Single blog 
+
+POST
+http://localhost:3000/api/blog/:id
+Authrozation Bearer token
