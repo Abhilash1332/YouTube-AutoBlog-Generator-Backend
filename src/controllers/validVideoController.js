@@ -43,6 +43,16 @@ const ValidatingVideo = async (req, res) => {
     return res.status(400).json({ error: 'Invalid YouTube URL' });
   }
 
+
+  const [rows]=await db.query("select * from blog_posts where video_id = ? and deleted = 'N' ",[
+    videoId
+  ]);
+
+  if(rows.length>0){
+    return res.status(400).json({message:'A blog post with this YouTube URL already exists'})
+  }
+
+
   if (!token) return res.sendStatus(401); // No token
 
   try {

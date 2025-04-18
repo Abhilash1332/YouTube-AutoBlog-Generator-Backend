@@ -32,8 +32,8 @@ passport.use(new GoogleStrategy({
         if (youtubeResponse.data.items.length > 0) {
           const channel = youtubeResponse.data.items[0];
           await db.query(
-            'UPDATE users SET youtube_channel_id = ?, youtube_channel_title = ?, youtube_channel_description = ? WHERE google_id = ?',
-            [channel.id, channel.snippet.title, channel.snippet.description, googleId]
+            'UPDATE users SET youtube_channel_id = ?, youtube_channel_title = ?, youtube_channel_description = ?, youtube_channel_profile = ? WHERE google_id = ?',
+            [channel.id, channel.snippet.title, channel.snippet.description, channel.snippet.thumbnails.high.url ,googleId]
           );
         } 
       } catch (err) {

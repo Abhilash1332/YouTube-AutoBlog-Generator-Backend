@@ -44,7 +44,7 @@ const AutoBlogSave=async(req,res)=>{
               );
 
            extractAndUploadAudio(youtube_url, blogId);
-            res.status(200).json({
+            res.status(200).json({"blogid":blogId,
                 "message": "Blog saved successfully. Audio is being processed in background."
             });
         })
@@ -124,7 +124,7 @@ const blogDelete=async(req,res)=>{
    }
 
 }catch(error){
-    console.error('Auto blog server error:', error.response?.data || error.message);
+    console.error('Blog Inactive server error:', error.response?.data || error.message);
     res.status(500).json({ error: 'Server Error while Inactive Blog Post' });
 }
     
@@ -159,8 +159,8 @@ const blogStatus=async(req,res)=>{
    }
 
 }catch(error){
-    console.error('Auto blog server error:', error.response?.data || error.message);
-    res.status(500).json({ error: 'Server Error while Inactive Blog Post' });
+    console.error('Blog Status server error:', error.response?.data || error.message);
+    res.status(500).json({ error: 'Server Error while Status Change Blog Post' });
 }
     
 }
@@ -176,11 +176,11 @@ const getBlogs=(req,res)=>{
 
         jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
             if (err) return res.status(403).json({message:'Token invalid'});
-           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.link,u.name,u.profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and status ='public' ",);
+           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.link,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and status ='public' ",);
            res.status(200).json({ data: rows});
         })
     }catch(errro){
-        console.error('Auto blog server error:', error.response?.data || error.message);
+        console.error('Get blogs server error:', error.response?.data || error.message);
         res.status(500).json({ error: 'Server Error while getting Blog Posts' });
     }
 
@@ -197,13 +197,13 @@ const getMyProfileBlogs=(req,res)=>{
 
         jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
             if (err) return res.status(403).json({message:'Token invalid'});
-           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,u.name,u.profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id  where deleted = 'N' and bp.user_id = ?",[
+           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id  where deleted = 'N' and bp.user_id = ?",[
             user.id
            ]);
            res.status(200).json({ data: rows});
         })
     }catch(errro){
-        console.error('Auto blog server error:', error.response?.data || error.message);
+        console.error('Profile blogs server error:', error.response?.data || error.message);
         res.status(500).json({ error: 'Server Error while getting My Profle Blogs Posts' });
     }
 
@@ -224,13 +224,13 @@ const getMyProfileBlog=(req,res)=>{
 
         jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
             if (err) return res.status(403).json({message:'Token invalid'});
-           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.status,u.name,u.profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and bp.user_id = ? and bp.id = ?",[
+           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.status,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and bp.user_id = ? and bp.id = ?",[
             user.id,id
            ]);
            res.status(200).json({ data: rows});
         })
     }catch(errro){
-        console.error('Auto blog server error:', error.response?.data || error.message);
+        console.error('Profile blog server error:', error.response?.data || error.message);
         res.status(500).json({ error: 'Server Error while getting My Profle Blog Post' });
     }
 
@@ -250,17 +250,43 @@ const getSingleBlog=(req,res)=>{
 
         jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
             if (err) return res.status(403).json({message:'Token invalid'});
-           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.status,u.name,u.profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and bp.id = ?",[
+           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.status,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and bp.id = ?",[
             id
            ]);
            res.status(200).json({ data: rows});
         })
     }catch(errro){
-        console.error('Auto blog server error:', error.response?.data || error.message);
+        console.error('Get Single Blog server error:', error.response?.data || error.message);
         res.status(500).json({ error: 'Server Error while getting Blog Post' });
     }
 
 }
+
+
+const getCreatorBlogs=(req,res)=>{
+
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.split(' ')[1];
+
+    const {id} = req.params
+
+    try{
+        if (!token) return res.sendStatus(401).json({ error: 'Invalid Token' });
+
+        jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
+            if (err) return res.status(403).json({message:'Token invalid'});
+           const[rows]=await db.query("select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id  where deleted = 'N' and u.google_id = ?",[
+            id
+           ]);
+           res.status(200).json({ data: rows});
+        })
+    }catch(errro){
+        console.error('Creator Blogs server error:', error.response?.data || error.message);
+        res.status(500).json({ error: 'Server Error while getting Creator Blogs Posts and Details' });
+    }
+
+}
+
 
 
 // const manualBlogEdit=async(req,res)=>{
@@ -299,4 +325,4 @@ const getSingleBlog=(req,res)=>{
 
 
 
-module.exports = {AutoBlogSave,AutoBlogEdit,blogDelete,getBlogs,getMyProfileBlogs,getMyProfileBlog,blogStatus,getSingleBlog}
+module.exports = {AutoBlogSave,AutoBlogEdit,blogDelete,getBlogs,getMyProfileBlogs,getMyProfileBlog,blogStatus,getSingleBlog,getCreatorBlogs}

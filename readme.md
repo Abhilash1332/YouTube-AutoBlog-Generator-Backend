@@ -248,3 +248,12 @@ Authrozation Bearer token
 POST
 http://localhost:3000/api/blog/:id
 Authrozation Bearer token
+
+
+// april 18
+
+alter table users add column youtube_channel_profile text null
+
+GET
+http://localhost:3000/api/blog/creatorDetails/101680475605898209609  =>//user_id
+Authrozation Bearer token
