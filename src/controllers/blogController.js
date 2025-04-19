@@ -43,8 +43,13 @@ const AutoBlogSave=async(req,res)=>{
                 [dynamicLink, blogId]
               );
 
-           extractAndUploadAudio(youtube_url, blogId);
-            res.status(200).json({"blogid":blogId,
+        extractAndUploadAudio(youtube_url, blogId);
+
+        const [rows] = await db.query(`select bp.id,bp.user_id,bp.title,bp.summary,bp.blog_post,bp.thumbnail_image,bp.created_at,bp.blog_type,bp.youtube_url,bp.audio_status,bp.audio_url,bp.status,u.name,u.profile,u.youtube_channel_title,u.youtube_channel_profile from blog_posts as bp inner join users as u  on bp.user_id=u.google_id where deleted = 'N' and bp.id = ?`,[
+            blogId
+           ]);
+        
+        res.status(200).json({"blogDetails":rows,
                 "message": "Blog saved successfully. Audio is being processed in background."
             });
         })
