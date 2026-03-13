@@ -3,8 +3,8 @@ const mysql=require('mysql2');
 
 const pool = mysql.createPool({
     host: 'localhost',
-    user: 'dbuser@123',
-    password: 'dbuser@123',
+    user: 'root',
+    password: '',
     database: 'findinproject',
     waitForConnections: true,
     connectionLimit: 10,
